@@ -50,6 +50,15 @@ app.UseForwardedHeaders(new ForwardedHeadersOptions
         ForwardedHeaders.XForwardedProto
 });
 
+// TEMPORARY: measure which client IP the gateway sees in Azure. Remove before merge.
+app.Use(async (context, next) =>
+{
+    var remoteIp = context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+    var forwardedFor = context.Request.Headers["X-Forwarded-For"].ToString();
+    app.Logger.LogInformation("Remote IP: {RemoteIp}, X-Forwarded-For: {XForwardedFor}", remoteIp, forwardedFor);
+    await next();
+});
+
 app.MapDefaultEndpoints();
 app.UseCors("GatewayCorsPolicy");
 
